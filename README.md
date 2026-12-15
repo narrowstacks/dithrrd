@@ -57,18 +57,18 @@ CMYK-ish per-channel rosettes, or some stack of all of the above.
 - A modern browser with WebGL2. Without it the app renders a fallback message instead of
   the editor; there is no software rendering path.
 - Node.js 20+ for local development (Vite 6 / Vitest 3 toolchain).
-- pnpm. This repo is pnpm-only. The version is pinned by the `packageManager` field in
-  `package.json`, so with [Corepack](https://nodejs.org/api/corepack.html) enabled
-  (`corepack enable`) you get the right pnpm automatically. Don't use npm or yarn; only
-  `pnpm-lock.yaml` is tracked.
+- [Bun](https://bun.sh). This repo is bun-only; the version is pinned by the
+  `packageManager` field in `package.json` (`bun upgrade` to get it). Don't use npm, yarn
+  or pnpm; only `bun.lock` is tracked. `bunfig.toml` uses the isolated linker and a
+  7-day minimum release age for new dependency versions.
 
 ## Getting started
 
 ```sh
 git clone git@github.com:narrowstacks/dithrrd.git
 cd dithrrd
-pnpm install
-pnpm dev
+bun install
+bun run dev
 ```
 
 Vite serves the app at http://localhost:5173 by default, or the next free port if 5173 is
@@ -77,27 +77,27 @@ taken. Check the terminal output.
 To build and check a production bundle:
 
 ```sh
-pnpm build     # type-checks with tsc -b, then bundles with Vite into dist/
-pnpm preview   # serves dist/ locally
+bun run build     # type-checks with tsc -b, then bundles with Vite into dist/
+bun run preview   # serves dist/ locally
 ```
 
 ## Scripts
 
 | Script | What it does |
 | --- | --- |
-| `pnpm dev` | Start the Vite dev server with HMR. |
-| `pnpm build` | Type-check the project (`tsc -b`), then build the production bundle into `dist/`. |
-| `pnpm preview` | Serve the built `dist/` output locally. |
-| `pnpm test` | Run the fast unit suite once (Vitest, jsdom, `*.browser.test.ts` excluded). |
-| `pnpm test:watch` | Same suite in watch mode. |
-| `pnpm test:browser` | Run the browser suite (`src/**/*.browser.test.ts`) in headless Chromium via `vitest.browser.config.ts`, against a real WebGL2 context. |
-| `pnpm test:all` | Run the unit suite, then the browser suite. |
+| `bun run dev` | Start the Vite dev server with HMR. |
+| `bun run build` | Type-check the project (`tsc -b`), then build the production bundle into `dist/`. |
+| `bun run preview` | Serve the built `dist/` output locally. |
+| `bun run test` | Run the fast unit suite once (Vitest, jsdom, `*.browser.test.ts` excluded). |
+| `bun run test:watch` | Same suite in watch mode. |
+| `bun run test:browser` | Run the browser suite (`src/**/*.browser.test.ts`) in headless Chromium via `vitest.browser.config.ts`, against a real WebGL2 context. |
+| `bun run test:all` | Run the unit suite, then the browser suite. |
 
-`pnpm test:browser` uses Vitest browser mode with the Playwright provider and a single
+`bun run test:browser` uses Vitest browser mode with the Playwright provider and a single
 headless `chromium` instance, so Playwright's browser binaries must be installed first:
 
 ```sh
-pnpm exec playwright install chromium
+bunx playwright install chromium
 ```
 
 There is no lint or format script in this repo, and no CI workflow.
@@ -152,13 +152,13 @@ fixtures/           Committed PNG goldens (see fixtures/README.md)
 
 Two tiers, kept separate because one is fast and the other needs a real GPU.
 
-Unit tests (`pnpm test`, `vitest.config.ts`) run in jsdom on the Node thread pool and cover
+Unit tests (`bun run test`, `vitest.config.ts`) run in jsdom on the Node thread pool and cover
 the pure logic: effect definitions and uniform mapping, the pass planner, the executor
 against a fake backend, diffusion kernels, preset/palette parsing and serialization,
 storage helpers, viewport math, shortcut matching, and React component behavior via Testing
 Library.
 
-Browser tests (`pnpm test:browser`, `vitest.browser.config.ts`) run in headless Chromium
+Browser tests (`bun run test:browser`, `vitest.browser.config.ts`) run in headless Chromium
 through Vitest's Playwright provider, against a genuine WebGL2 context. They cover shader
 compilation, end-to-end stack rendering, and the golden fixtures.
 
@@ -171,7 +171,7 @@ A pixel is bad if any RGBA channel differs by more than 2, and a golden fails if
 tests can fetch them. Regenerate deliberately with:
 
 ```sh
-VITE_UPDATE_GOLDENS=1 pnpm test:browser
+VITE_UPDATE_GOLDENS=1 bun run test:browser
 ```
 
 The goldens were captured on Apple Silicon (ANGLE/Metal) and aren't guaranteed bit-stable
